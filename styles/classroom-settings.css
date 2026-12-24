@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #173d34;
+  background: #eef3ed;
+}
+.settings-page {
+  margin: 0;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+.settings-card {
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  border: 1px solid #d0dfd5;
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  background: #fffdf6;
+}
+.settings-brand { margin: 0; color: #41645b; font-weight: 650; }
+.settings-card h1 { margin: .45rem 0 1.35rem; }
+.settings-card fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; }
+.settings-card legend { font-weight: 700; margin-bottom: .6rem; }
+.settings-card legend span { color: #41645b; font-size: .8rem; margin-left: .4rem; }
+.settings-card label {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  border: 1px solid #c6d9cc;
+  border-radius: .65rem;
+  background: #f4f8f3;
+  padding: .65rem .9rem;
+  margin: 0 .35rem .35rem 0;
+  cursor: pointer;
+}
+.settings-card label:has(input:checked) { background: #dbefe5; border-color: #488575; }
+.settings-card input { accent-color: #126757; }
+.settings-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.settings-actions button {
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid #126757;
+  border-radius: .65rem;
+  padding: .7rem 1rem;
+  cursor: pointer;
+  background: #126757;
+  color: #fff;
+}
+.settings-actions button + button { background: transparent; color: #126757; }
+.settings-actions button:focus-visible, .settings-card label:focus-within {
+  outline: 2px solid #144a44;
+  outline-offset: 3px;
+}

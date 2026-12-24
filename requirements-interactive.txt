@@ -1,0 +1,3 @@
+# Optional runtime for newly synthesized replies. Built-in lesson audio needs no packages.
+edge-tts==7.4.2
+sherpa-onnx==2.0.3

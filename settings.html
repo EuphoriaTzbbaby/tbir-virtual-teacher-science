@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课堂设置 · 三维智慧课堂</title>
+  <link rel="stylesheet" href="./styles/classroom-settings.css">
+</head>
+<body class="settings-page">
+  <main class="settings-card">
+    <p class="settings-brand">三维智慧课堂</p>
+    <h1>课堂设置</h1>
+    <form id="classroomSettings" action="./index.html" method="get">
+      <fieldset>
+        <legend>讲解语言 <span lang="en">Language</span></legend>
+        <label><input type="radio" name="lang" value="zh" checked> 中文</label>
+        <label><input type="radio" name="lang" value="en"> <span lang="en">English</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>老师 <span lang="en">Teacher</span></legend>
+        <label><input type="radio" name="teacher" value="gentle" checked> 女老师</label>
+        <label><input type="radio" name="teacher" value="calm"> 男老师</label>
+      </fieldset>
+      <div class="settings-actions">
+        <button type="submit">进入主课堂</button>
+        <button type="submit" name="showcase" value="water">进入实验课堂</button>
+      </div>
+    </form>
+  </main>
+  <script type="module">
+    import { classroomPreferences } from './src/classroom-preferences.js';
+    const form = document.getElementById('classroomSettings');
+    const { language, teacher } = classroomPreferences();
+    form.elements.lang.value = language;
+    form.elements.teacher.value = teacher;
+  </script>
+</body>
+</html>

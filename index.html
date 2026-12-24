@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三维智慧课堂</title>
+<link rel="stylesheet" href="./styles/app.css?v=20261213-classroom-review" />
+<link rel="stylesheet" href="./styles/classroom.css?v=20261213-sentence-gestures" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<main class="local-file-notice" id="localFileNotice" hidden>
+  <section class="card" aria-labelledby="localFileTitle">
+    <h1 id="localFileTitle">请打开本地课堂网址</h1>
+    <p>当前打开的是项目文件。3D 老师、配音和互动需要通过本地课堂网址加载。</p>
+    <div class="local-file-actions">
+      <a class="btn primary" href="http://127.0.0.1:8777/index.html">打开课堂</a>
+    </div>
+    <p class="card-hint">如果网址打不开，可以双击项目里的 <code>start.bat</code> 启动课堂服务。</p>
+  </section>
+</main>
+<div id="app">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <div class="brand-title">三维智慧课堂</div>
+    </div>
+
+    <div class="top-center">
+      <div class="current-lesson" id="currentLesson"></div>
+    </div>
+
+    <div class="classroom-entry-tools">
+      <a class="btn ghost" id="classroomSettingsLink" href="./settings.html">课堂设置</a>
+      <button type="button" class="btn ghost" id="btnTeacherTools" popovertarget="teacherTools">教师工具</button>
+    </div>
+  </header>
+
+  <!-- ================= 主区 ================= -->
+  <main class="workspace">
+
+    <!-- 左栏 -->
+    <aside class="rail rail-left">
+      <section class="card lesson-card">
+        <p class="lesson-meta" id="lessonMeta"></p>
+        <h1 class="lesson-title" id="lessonTitle">水的三态变化</h1>
+        <h2 class="lesson-goal-title" id="lessonGoalTitle">这节课学什么</h2>
+        <ul class="lesson-goal" id="lessonGoals"></ul>
+        <a class="btn primary lesson-showcase-link" id="lessonShowcaseLink" href="?head=metaperson&amp;avatarSample=1&amp;lesson=states&amp;showcase=water" title="观看老师的三维实验讲解">进入实验课堂</a>
+      </section>
+
+      <section class="card progress-card">
+        <div class="card-head">
+          <div class="card-title" id="classroomProgressLabel">课堂进度</div>
+          <div class="card-hint" id="stageHint">0 / 0</div>
+        </div>
+        <div class="stage-list" id="stageList"></div>
+      </section>
+
+    </aside>
+
+    <!-- 3D 舞台 -->
+    <div class="stage-layout" id="stageLayout">
+      <section class="stage-wrap" id="stageWrap" aria-label="三维课堂">
+        <canvas id="view"></canvas>
+
+        <div class="stage-top">
+          <details class="experiment-menu" id="experimentMenu">
+            <summary class="experiment-btn">实验演示</summary>
+            <div class="experiment-options" id="experimentOptions" aria-label="选择水的三态变化实验"></div>
+          </details>
+          <div class="view-btns" role="group" aria-label="课堂视角">
+            <button class="vbtn on" data-view="medium" aria-pressed="true">课堂</button>
+            <button class="vbtn" data-view="close" aria-pressed="false">教师特写</button>
+            <button class="vbtn" data-view="wide" aria-pressed="false">全景</button>
+          </div>
+        </div>
+
+        <div class="now-teaching">
+          <div class="k">当前环节</div>
+          <div class="v" id="nowTeaching">等待上课</div>
+        </div>
+
+        <div class="hud-left">
+          <span>帧率 <b id="hudFps">--</b> ｜ 教学动作 <b id="hudUnits">0</b> ｜ 校验 <b id="hudVal">—</b></span>
+        </div>
+
+        <section class="knowledge-feedback" id="knowledgeFeedback" aria-labelledby="knowledgeTitle" hidden>
+          <header>
+            <div>
+              <h2 id="knowledgeTitle">学习反馈</h2>
+              <p id="knowledgeProgress" role="status"></p>
+            </div>
+            <nav class="knowledge-nav" aria-label="查看课堂反馈记录">
+              <button class="btn ghost sm" type="button" data-history-target="answerHistoryTitle">答题记录</button>
+              <button class="btn ghost sm" type="button" data-history-target="questionHistoryTitle">课堂问答</button>
+              <button class="btn primary sm" id="btnDownloadKnowledge" type="button">下载学习卡片</button>
+              <button class="btn ghost sm" id="btnCloseKnowledge" type="button" title="关闭学习反馈（Esc）">关闭反馈</button>
+            </nav>
+          </header>
+          <div class="knowledge-body" id="knowledgeBody">
+            <ul id="knowledgeCards" aria-label="知识卡片"></ul>
+            <section class="knowledge-history" aria-labelledby="answerHistoryTitle">
+              <h3 id="answerHistoryTitle" tabindex="-1">答题记录</h3>
+              <div id="answerHistory"></div>
+            </section>
+            <section class="knowledge-history" aria-labelledby="questionHistoryTitle">
+              <h3 id="questionHistoryTitle" tabindex="-1">课堂问答</h3>
+              <div id="questionHistory"></div>
+            </section>
+          </div>
+        </section>
+
+        <div class="loading-mask" id="loadingMask">
+          <div>
+            <div class="loader-title">正在准备课堂</div>
+            <div class="loader-sub" id="loaderSub">正在加载老师和实验场景。</div>
+            <div class="loader-bar"><i></i></div>
+          </div>
+        </div>
+      </section>
+      <div class="subtitle-wrap">
+        <div class="subtitle" id="subtitle">点击「开始上课」，跟着老师观察水的三态变化。</div>
+      </div>
+    </div>
+
+    <!-- 课堂互动 -->
+    <section class="answer-zone" aria-label="课堂互动">
+      <div class="transport">
+        <button class="btn primary" id="btnStart">开始上课</button>
+        <button class="btn ghost" id="btnReplay">从头开始</button>
+        <div class="spacer"></div>
+        <label class="lesson-voice-picker" id="classroomVoicePicker" hidden><span id="classroomVoiceLabel">选择老师</span><select id="classroomVoice"></select></label>
+        <label class="toggle"><input type="checkbox" id="muteToggle" /><span class="track"></span>静音</label>
+        <label class="rate-wrap"><span>语速</span><input type="range" id="rateRange" min="0.7" max="1.3" step="0.05" value="1" /><span id="rateTxt">1.00×</span></label>
+      </div>
+      <div class="answer-head">
+        <div class="answer-q" id="answerQ"></div>
+        <div class="card-hint" id="answerHint"></div>
+      </div>
+      <div class="ask-box">
+        <input id="askInput" type="text" aria-label="向老师提问" placeholder="你想问老师什么？" autocomplete="off" />
+        <button class="btn primary sm" id="btnAsk">发送问题</button>
+        <button class="btn ghost sm" type="button" id="btnNewQuestion" hidden>换个问题</button>
+      </div>
+      <div class="chat-log" id="chatLog" role="log" aria-label="师生问答"></div>
+      <div class="quiz-hud" id="quizHud" hidden></div>
+      <div class="choices" id="choices"></div>
+    </section>
+  </main>
+  <aside id="teacherTools" class="teacher-drawer" popover aria-label="教师工具">
+      <div class="teacher-utilities">
+        <button type="button" class="btn ghost sm" id="btnVoiceTrial" aria-expanded="false" aria-controls="voiceTrial">教师录音</button>
+        <button class="btn ghost sm" id="btnSubject" title="显示课堂画面与互动内容">学生视图</button>
+        <button class="btn ghost sm" id="btnNewSubject" title="为下一位学生新建学习记录">新建学习记录</button>
+        <button class="btn ghost sm" id="btnStats" title="本次会话的指标与作答明细">课堂记录</button>
+        <button class="btn ghost sm" id="btnExport">导出学习记录</button>
+      </div>
+      <div class="status-chips">
+        <div class="chip" id="chipSid" style="display:none"><span class="dot ok"></span><span id="txtSid">S01</span></div>
+        <button type="button" class="chip clickable" id="chipLLM" title="切换本地教学助手">
+          <span class="dot off" id="dotLLM"></span><span id="txtLLM">正在连接教学助手…</span>
+        </button>
+        <div class="chip"><span class="dot ok" id="dotEngine"></span><span id="txtEngine">准备教学内容…</span></div>
+        <div class="chip"><span class="dot ok" id="dotVoice"></span><span id="txtVoice">语音讲解可用</span></div>
+        <div class="chip"><span class="dot ok" id="dotFps"></span><span id="txtFps">画面载入中</span></div>
+      </div>
+      <section class="voice-trial" id="voiceTrial" aria-labelledby="voiceRecordingTitle" hidden>
+        <h2 id="voiceRecordingTitle">教师录音</h2>
+        <a class="btn primary sm" id="lessonVoicePreview" href="?lang=zh&amp;teacher=gentle&amp;showcase=water&amp;voicePreview=condensation" hidden>试听液化配音</a>
+        <p class="voice-recording-help">用下面这段话试录实验讲解。也可以选择用手机录好的同一段。</p>
+        <p class="voice-recording-script" id="voiceRecordingScript">你看，盖子底下有小水珠了。刚才还没有，对吧？这是热水上方的水蒸气碰到冷盖子，变成了小水珠。这个变化就叫液化。</p>
+        <div class="voice-recording-actions">
+          <button type="button" class="btn ghost sm" id="btnRecordVoice">开始录音</button>
+          <button type="button" class="btn ghost sm" id="btnChooseVoice">选择录音文件</button>
+          <input type="file" id="voiceRecordingFile" accept="audio/*,.m4a,.webm" hidden />
+          <button type="button" class="btn primary sm" id="btnPlayVoice" disabled>课堂试听</button>
+          <a class="btn ghost sm voice-recording-save" id="saveVoiceRecording" download="液化实验讲解.wav" hidden>保存录音</a>
+        </div>
+        <p class="voice-recording-help" id="voiceRecordingStatus" role="status"></p>
+      </section>
+      <section class="card">
+        <div class="card-head"><div class="card-title">学习情况</div><div class="card-hint" id="masteryTxt">40%</div></div>
+        <div class="stat-row"><span>预计掌握度</span><b id="masteryNum">0.40</b></div>
+        <div class="mastery-bar"><div class="mastery-fill" id="masteryFill"></div></div>
+        <div class="mini-grid">
+          <div class="mini"><div class="k">作答次数</div><div class="v" id="stAttempts">0</div></div>
+          <div class="mini"><div class="k">提示等级</div><div class="v" id="stHint">未使用</div></div>
+          <div class="mini"><div class="k">教学轮次</div><div class="v" id="stTurns">0</div></div>
+          <div class="mini"><div class="k">平均批阅用时</div><div class="v" id="stLatency">--</div></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">生成管线</div>
+          <div class="card-hint" id="pipeHint">待启动</div>
+        </div>
+        <div class="pipeline" id="pipeline">
+          <div class="pipe-step" data-k="context"><span class="n">01</span><span class="t">教学上下文层</span><span class="ms"></span></div>
+          <div class="pipe-step" data-k="intent"><span class="n">02</span><span class="t">意图与策略层</span><span class="ms"></span></div>
+          <div class="pipe-step" data-k="plan"><span class="n">03</span><span class="t">行为规划层 · TBIR</span><span class="ms"></span></div>
+          <div class="pipe-step" data-k="generate"><span class="n">04</span><span class="t">多模态生成层</span><span class="ms"></span></div>
+          <div class="pipe-step" data-k="execute"><span class="n">05</span><span class="t">数字人运行层</span><span class="ms"></span></div>
+          <div class="pipe-step" data-k="feedback"><span class="n">06</span><span class="t">交互反馈层</span><span class="ms"></span></div>
+        </div>
+      </section>
+
+      <section class="card grow">
+        <div class="card-head">
+          <div class="card-title tbir-toggle" id="tbirToggle" title="展开或收起教学行为记录">教学行为记录 <span class="caret">▾</span></div>
+          <div class="card-hint" id="tbirHint">—</div>
+          <button class="icon-btn" id="btnCopyTbir" title="复制本轮教学行为记录">复制记录</button>
+        </div>
+        <div class="dialogue-audit" id="dialogueAudit" hidden></div>
+        <ol class="tbir-sentences" id="tbirSentences" aria-label="逐句讲稿与手势" hidden></ol>
+        <pre class="tbir-box" id="tbirBox">上课后可查看老师的讲解、视线和手势安排。</pre>
+        <div class="val-log" id="valLog"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div class="card-title">教学试讲</div></div>
+        <div class="prompt-box">
+          <textarea id="promptInput" spellcheck="false" aria-label="试讲要求" placeholder="请讲解第三个知识点“汽化与液化”，并指向板书。"></textarea>
+          <div style="display:flex;gap:7px;align-items:center">
+            <button class="btn sm primary" id="btnPrompt" style="flex:1">开始试讲</button>
+            <button class="btn sm ghost" id="btnDemo" title="观看教师讲解、学生作答和学习反馈的完整流程">课堂演示</button>
+          </div>
+        </div>
+      </section>
+  </aside>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ================= 数据面板 ================= -->
+<div class="modal-mask" id="statsModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div class="card-title">本次课堂记录</div>
+      <div class="modal-actions">
+        <button class="btn ghost sm" id="btnExportCSV">导出答题表（CSV）</button>
+        <button class="btn ghost sm" id="btnExportJSON">导出完整记录（JSON）</button>
+        <button class="btn ghost sm" id="btnCloseStats">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="statsBody"></div>
+  </div>
+</div>
+
+<script>
+if (location.protocol === 'file:') {
+  document.getElementById('app').hidden = true;
+  document.getElementById('localFileNotice').hidden = false;
+} else {
+  const entry = document.createElement('script');
+  entry.type = 'module';
+  entry.src = './src/main.js?v=20261213-sentence-gestures';
+  entry.addEventListener('error', () => {
+    const mask = document.getElementById('loadingMask');
+    mask.querySelector('.loader-title').textContent = '课堂没有加载成功';
+    document.getElementById('loaderSub').textContent = '请刷新页面，重新加载课堂资源。';
+    mask.querySelector('.loader-bar').hidden = true;
+  });
+  document.body.append(entry);
+}
+</script>
+</body>
+</html>
